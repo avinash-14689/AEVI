@@ -1,0 +1,455 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>AEVI</title>
+  <meta name="apple-mobile-web-app-capable" content="yes"/>
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"/>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body { background: #080810; color: #fff; font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Display', sans-serif; min-height: 100vh; padding: 20px; }
+    .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    .card { background: rgba(255,255,255,0.04); border: 0.5px solid rgba(255,255,255,0.1); border-radius: 20px; padding: 18px; }
+    .card-full { grid-column: 1 / -1; }
+    .label { font-size: 11px; text-transform: uppercase; letter-spacing: 1.5px; color: rgba(255,255,255,0.35); margin-bottom: 8px; }
+    .time { font-size: 56px; font-weight: 200; letter-spacing: -2px; line-height: 1; color: #fff; }
+    .date { font-size: 14px; color: rgba(255,255,255,0.45); margin-top: 6px; }
+    .status-dot { width: 7px; height: 7px; border-radius: 50%; background: #00e87a; display: inline-block; margin-right: 6px; animation: pulse 2s infinite; }
+    @keyframes pulse { 0%,100%{opacity:1} 50%{opacity:0.3} }
+    .status-row { display: flex; align-items: center; font-size: 13px; color: rgba(255,255,255,0.6); margin-bottom: 8px; }
+    .status-val { margin-left: auto; font-size: 12px; color: rgba(255,255,255,0.35); }
+    .weather-temp { font-size: 42px; font-weight: 200; letter-spacing: -1px; }
+    .weather-desc { font-size: 13px; color: rgba(255,255,255,0.45); margin-top: 4px; }
+    .weather-icon { font-size: 36px; margin-bottom: 8px; }
+    .weather-details { display: flex; gap: 12px; margin-top: 12px; }
+    .weather-stat { font-size: 11px; color: rgba(255,255,255,0.35); }
+    .weather-stat span { display: block; font-size: 13px; color: rgba(255,255,255,0.7); margin-top: 2px; }
+    .note-input { width: 100%; background: rgba(255,255,255,0.06); border: 0.5px solid rgba(255,255,255,0.1); border-radius: 12px; color: #fff; font-size: 13px; padding: 10px 12px; resize: none; height: 80px; font-family: inherit; outline: none; }
+    .note-input::placeholder { color: rgba(255,255,255,0.2); }
+    .notes-list { margin-top: 10px; display: flex; flex-direction: column; gap: 6px; }
+    .note-item { font-size: 12px; color: rgba(255,255,255,0.5); display: flex; align-items: center; gap: 8px; }
+    .note-dot { width: 4px; height: 4px; border-radius: 50%; background: #7c6fff; flex-shrink: 0; }
+    .music-info { flex: 1; min-width: 0; }
+    .music-title { font-size: 14px; font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .music-artist { font-size: 12px; color: rgba(255,255,255,0.4); margin-top: 2px; }
+    .music-header { display: flex; align-items: center; gap: 12px; margin-bottom: 14px; }
+    .progress-bar { height: 3px; background: rgba(255,255,255,0.1); border-radius: 2px; margin-bottom: 12px; }
+    .progress-fill { height: 100%; width: 0%; background: #1db954; border-radius: 2px; transition: width 0.3s; }
+    .music-controls { display: flex; align-items: center; justify-content: center; gap: 24px; }
+    .ctrl-btn { background: none; border: none; color: rgba(255,255,255,0.5); font-size: 16px; cursor: pointer; padding: 4px; }
+    .ctrl-play { width: 36px; height: 36px; border-radius: 50%; background: #1db954; border: none; color: #fff; font-size: 14px; cursor: pointer; display: flex; align-items: center; justify-content: center; }
+    .chat-messages { max-height: 140px; overflow-y: auto; margin-bottom: 10px; display: flex; flex-direction: column; gap: 8px; }
+    .msg { font-size: 13px; padding: 8px 12px; border-radius: 12px; max-width: 85%; line-height: 1.5; }
+    .msg-aevi { background: rgba(124,111,255,0.2); color: rgba(255,255,255,0.8); align-self: flex-start; border-bottom-left-radius: 4px; }
+    .msg-user { background: rgba(255,255,255,0.08); color: rgba(255,255,255,0.7); align-self: flex-end; border-bottom-right-radius: 4px; }
+    .chat-input-row { display: flex; gap: 8px; }
+    .chat-input { flex: 1; background: rgba(255,255,255,0.06); border: 0.5px solid rgba(255,255,255,0.1); border-radius: 10px; color: #fff; font-size: 13px; padding: 8px 12px; font-family: inherit; outline: none; }
+    .chat-input::placeholder { color: rgba(255,255,255,0.2); }
+    .send-btn { background: #7c6fff; border: none; border-radius: 10px; color: #fff; padding: 8px 14px; font-size: 13px; cursor: pointer; }
+    .header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; padding-top: 20px; }
+    .aevi-logo { font-size: 22px; font-weight: 300; letter-spacing: 4px; color: #fff; }
+    .aevi-sub { font-size: 11px; color: rgba(255,255,255,0.3); letter-spacing: 1px; margin-top: 2px; }
+    .auth-badge { font-size: 11px; padding: 4px 10px; border-radius: 20px; }
+    .auth-badge.granted { background: rgba(0,232,122,0.12); color: #00e87a; border: 0.5px solid rgba(0,232,122,0.2); }
+    .auth-badge.locked { background: rgba(255,60,60,0.12); color: #ff4444; border: 0.5px solid rgba(255,60,60,0.2); }
+    .home-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .home-btn { background: rgba(255,255,255,0.04); border: 0.5px solid rgba(255,255,255,0.08); border-radius: 14px; padding: 14px; cursor: pointer; transition: all 0.2s; }
+    .home-btn.on { background: rgba(124,111,255,0.15); border-color: rgba(124,111,255,0.3); }
+    .home-btn-icon { font-size: 20px; margin-bottom: 6px; }
+    .home-btn-name { font-size: 12px; color: rgba(255,255,255,0.5); }
+    .home-btn.on .home-btn-name { color: rgba(255,255,255,0.9); }
+    .toggle { width: 36px; height: 20px; background: rgba(255,255,255,0.1); border-radius: 10px; position: relative; margin-top: 8px; transition: background 0.2s; }
+    .toggle.on { background: #7c6fff; }
+    .toggle::after { content:''; position:absolute; width:16px; height:16px; background:#fff; border-radius:50%; top:2px; left:2px; transition:left 0.2s; }
+    .toggle.on::after { left:18px; }
+    .auth-buttons { display: flex; gap: 8px; margin-top: 12px; }
+    .btn { flex: 1; padding: 12px; border-radius: 12px; border: none; font-size: 13px; font-weight: 500; cursor: pointer; }
+    .btn-primary { background: linear-gradient(135deg, #7c6fff, #ff6fb4); color: #fff; }
+    .btn-danger { background: rgba(255,60,60,0.15); color: #ff4444; border: 0.5px solid rgba(255,60,60,0.2); }
+    .typing { font-size: 12px; color: rgba(255,255,255,0.3); padding: 4px 12px; }
+  </style>
+</head>
+<body>
+
+<div class="header">
+  <div>
+    <div class="aevi-logo">AEVI</div>
+    <div class="aevi-sub">personal ai system</div>
+  </div>
+  <div class="auth-badge locked" id="authBadge">locked</div>
+</div>
+
+<div class="grid">
+
+  <!-- CLOCK + WEATHER -->
+  <div class="card card-full" style="display:flex; justify-content:space-between; align-items:flex-end; flex-wrap:wrap; gap:16px;">
+    <div>
+      <div class="label">local time</div>
+      <div class="time" id="clock">--:--</div>
+      <div class="date" id="dateDisp">loading...</div>
+    </div>
+    <div style="text-align:right;">
+      <div class="weather-icon" id="wIcon">⛅</div>
+      <div class="weather-temp" id="wTemp">--°C</div>
+      <div class="weather-desc" id="wDesc">Ernakulam</div>
+      <div class="weather-details">
+        <div class="weather-stat">feels like<span id="wFeel">--°C</span></div>
+        <div class="weather-stat">humidity<span id="wHum">--%</span></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- AUTH -->
+  <div class="card card-full">
+    <div class="label">identity</div>
+    <div class="auth-buttons">
+      <button class="btn btn-primary" onclick="simulateFingerprint()">tap to authenticate</button>
+      <button class="btn btn-danger" onclick="lockAevi()">lock aevi</button>
+    </div>
+  </div>
+
+  <!-- SYSTEM STATUS -->
+  <div class="card">
+    <div class="label">system status</div>
+    <div class="status-row"><span class="status-dot" id="dot-server"></span>flask server<span class="status-val" id="val-server">checking...</span></div>
+    <div class="status-row"><span class="status-dot"></span>groq llm<span class="status-val">active</span></div>
+    <div class="status-row"><span class="status-dot" style="background:#1db954;"></span>spotify<span class="status-val" id="val-spotify">connecting...</span></div>
+    <div class="status-row"><span class="status-dot" style="background:#ffaa00;"></span>camera<span class="status-val">pending</span></div>
+    <div class="status-row"><span class="status-dot" style="background:#ff4444;"></span>raspberry pi<span class="status-val">not connected</span></div>
+  </div>
+
+  <!-- HOME CONTROLS -->
+  <div class="card">
+    <div class="label">home controls</div>
+    <div class="home-grid">
+      <div class="home-btn" id="btn-lights" onclick="toggleDevice('lights')">
+        <div class="home-btn-icon">💡</div>
+        <div class="home-btn-name">Lights</div>
+        <div class="toggle" id="tog-lights"></div>
+      </div>
+      <div class="home-btn" id="btn-fan" onclick="toggleDevice('fan')">
+        <div class="home-btn-icon">🌀</div>
+        <div class="home-btn-name">Fan</div>
+        <div class="toggle" id="tog-fan"></div>
+      </div>
+      <div class="home-btn" id="btn-ac" onclick="toggleDevice('ac')">
+        <div class="home-btn-icon">❄️</div>
+        <div class="home-btn-name">AC</div>
+        <div class="toggle" id="tog-ac"></div>
+      </div>
+      <div class="home-btn" id="btn-door_lock" onclick="toggleDevice('door_lock')">
+        <div class="home-btn-icon">🚪</div>
+        <div class="home-btn-name">Door</div>
+        <div class="toggle" id="tog-door_lock"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- QUICK NOTES -->
+  <div class="card">
+    <div class="label">quick notes</div>
+    <textarea class="note-input" id="noteInput" placeholder="press enter to save..."></textarea>
+    <div class="notes-list" id="notesList"></div>
+  </div>
+
+  <!-- MUSIC PLAYER -->
+  <div class="card">
+    <div class="label">now playing</div>
+    <div class="music-header">
+      <img id="albumArt" src="" style="width:48px; height:48px; border-radius:10px; object-fit:cover; background:rgba(29,185,84,0.2); display:block;"/>
+      <div class="music-info">
+        <div class="music-title" id="songTitle">loading...</div>
+        <div class="music-artist" id="songArtist">--</div>
+      </div>
+    </div>
+    <div class="progress-bar"><div class="progress-fill" id="progFill"></div></div>
+    <div class="music-controls">
+      <button class="ctrl-btn" onclick="spotifyPrev()">⏮</button>
+      <button class="ctrl-play" id="playBtn" onclick="spotifyPlayPause()">▶</button>
+      <button class="ctrl-btn" onclick="spotifyNext()">⏭</button>
+    </div>
+  </div>
+
+  <!-- CALENDAR -->
+  <div class="card card-full">
+    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
+      <div class="label" style="margin-bottom:0;">today's schedule</div>
+      <div style="font-size:11px; color:rgba(255,255,255,0.25);" id="calDate"></div>
+    </div>
+    <div id="calendarEvents" style="min-height:40px; margin-bottom:14px;"></div>
+    <div style="display:flex; gap:8px;">
+      <input class="chat-input" id="eventTitle" placeholder="add event..." style="flex:2;"/>
+      <input class="chat-input" id="eventTime" placeholder="10:00" style="flex:0.8;"/>
+      <button class="send-btn" onclick="addCalendarEvent()">+</button>
+    </div>
+  </div>
+
+  <!-- AEVI CHAT -->
+  <div class="card card-full">
+    <div class="label">ask aevi</div>
+    <div class="chat-messages" id="chatMsgs">
+      <div class="msg msg-aevi">hey avi, i'm online. what do you need?</div>
+    </div>
+    <div id="typingIndicator"></div>
+    <div class="chat-input-row">
+      <input class="chat-input" id="chatIn" placeholder="ask me anything..." onkeydown="if(event.key==='Enter')sendMsg()"/>
+      <button class="send-btn" onclick="sendMsg()">send</button>
+    </div>
+  </div>
+
+</div>
+
+<script>
+const SERVER = (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1')
+  ? 'http://localhost:5001'
+  : window.location.hostname.includes('trycloudflare.com')
+  ? window.location.origin
+  : `http://${window.location.hostname}:5001`;
+
+function updateClock() {
+  const n = new Date();
+  let h = n.getHours(), m = n.getMinutes().toString().padStart(2,'0');
+  const ap = h >= 12 ? 'PM' : 'AM';
+  h = h % 12 || 12;
+  document.getElementById('clock').textContent = h + ':' + m + ' ' + ap;
+  const days = ['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
+  const months = ['January','February','March','April','May','June','July','August','September','October','November','December'];
+  document.getElementById('dateDisp').textContent = days[n.getDay()] + ', ' + months[n.getMonth()] + ' ' + n.getDate() + ' ' + n.getFullYear();
+}
+setInterval(updateClock, 1000);
+updateClock();
+
+async function loadWeather() {
+  try {
+    const r = await fetch(SERVER + '/weather');
+    if (!r.ok) return;
+    const d = await r.json();
+    document.getElementById('wTemp').textContent = Math.round(d.temp) + '°C';
+    document.getElementById('wFeel').textContent = Math.round(d.feels_like) + '°C';
+    document.getElementById('wHum').textContent = d.humidity + '%';
+    document.getElementById('wDesc').textContent = d.description;
+    const desc = d.description.toLowerCase();
+    document.getElementById('wIcon').textContent = desc.includes('rain') ? '🌧️' : desc.includes('cloud') ? '⛅' : desc.includes('clear') ? '☀️' : '🌤️';
+  } catch(e) {}
+}
+
+async function simulateFingerprint() {
+  try {
+    const r = await fetch(SERVER + '/auth/simulate', { method: 'POST' });
+    const d = await r.json();
+    if (d.success) updateAuthUI(true);
+  } catch(e) { updateAuthUI(true); }
+}
+
+async function lockAevi() {
+  try {
+    const r = await fetch(SERVER + '/auth/lock', { method: 'POST' });
+    const d = await r.json();
+    if (d.success) updateAuthUI(false);
+  } catch(e) { updateAuthUI(false); }
+}
+
+function updateAuthUI(auth) {
+  const b = document.getElementById('authBadge');
+  b.textContent = auth ? 'verified' : 'locked';
+  b.className = 'auth-badge ' + (auth ? 'granted' : 'locked');
+}
+
+const deviceState = { lights: false, fan: false, ac: false, door_lock: false };
+
+async function toggleDevice(d) {
+  try {
+    const r = await fetch(SERVER + '/home/toggle', { method: 'POST', headers: {'Content-Type':'application/json'}, body: JSON.stringify({device: d}) });
+    const data = await r.json();
+    if (data.success) updateDeviceUI(d, data.status);
+  } catch(e) {
+    deviceState[d] = !deviceState[d];
+    updateDeviceUI(d, deviceState[d]);
+  }
+}
+
+function updateDeviceUI(d, on) {
+  deviceState[d] = on;
+  document.getElementById('btn-' + d).classList.toggle('on', on);
+  document.getElementById('tog-' + d).classList.toggle('on', on);
+}
+
+async function loadHomeStatus() {
+  try {
+    const r = await fetch(SERVER + '/home/status');
+    const d = await r.json();
+    ['lights','fan','ac','door_lock'].forEach(k => updateDeviceUI(k, d[k]));
+  } catch(e) {}
+}
+
+async function checkServer() {
+  try {
+    await fetch(SERVER + '/status');
+    document.getElementById('dot-server').style.background = '#00e87a';
+    document.getElementById('val-server').textContent = 'online';
+  } catch(e) {
+    document.getElementById('dot-server').style.background = '#ff4444';
+    document.getElementById('val-server').textContent = 'offline';
+  }
+}
+
+const notes = JSON.parse(localStorage.getItem('aevi-notes') || '[]');
+renderNotes();
+
+document.getElementById('noteInput').addEventListener('keydown', function(e) {
+  if (e.key === 'Enter' && !e.shiftKey) {
+    e.preventDefault();
+    const val = this.value.trim();
+    if (!val) return;
+    notes.unshift(val);
+    this.value = '';
+    localStorage.setItem('aevi-notes', JSON.stringify(notes));
+    renderNotes();
+  }
+});
+
+function renderNotes() {
+  document.getElementById('notesList').innerHTML = notes.slice(0,3).map(n =>
+    '<div class="note-item"><div class="note-dot"></div>' + n + '</div>'
+  ).join('');
+}
+
+async function loadSpotify() {
+  try {
+    const r = await fetch(SERVER + '/spotify/current');
+    const d = await r.json();
+    document.getElementById('songTitle').textContent = d.title;
+    document.getElementById('songArtist').textContent = d.artist || '--';
+    document.getElementById('playBtn').textContent = d.playing ? '⏸' : '▶';
+    document.getElementById('val-spotify').textContent = d.playing ? 'playing' : 'paused';
+    if (d.album_art) document.getElementById('albumArt').src = d.album_art;
+    const pct = d.duration > 0 ? (d.progress / d.duration) * 100 : 0;
+    document.getElementById('progFill').style.width = Math.round(pct) + '%';
+  } catch(e) {
+    document.getElementById('val-spotify').textContent = 'offline';
+  }
+}
+
+async function spotifyPlayPause() {
+  await fetch(SERVER + '/spotify/playpause', { method: 'POST' });
+  setTimeout(loadSpotify, 500);
+}
+
+async function spotifyNext() {
+  await fetch(SERVER + '/spotify/next', { method: 'POST' });
+  setTimeout(loadSpotify, 500);
+}
+
+async function spotifyPrev() {
+  await fetch(SERVER + '/spotify/prev', { method: 'POST' });
+  setTimeout(loadSpotify, 500);
+}
+
+async function loadCalendar() {
+  const n = new Date();
+  const months = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+  document.getElementById('calDate').textContent = months[n.getMonth()] + ' ' + n.getDate() + ', ' + n.getFullYear();
+  try {
+    const r = await fetch(SERVER + '/calendar/today');
+    const el = document.getElementById('calendarEvents');
+    if (r.status === 403) {
+      el.innerHTML = '<div style="font-size:13px; color:rgba(255,255,255,0.25); padding:8px 0;">authenticate to view schedule</div>';
+      return;
+    }
+    const d = await r.json();
+    if (d.events === 'no events today') {
+      el.innerHTML = '<div style="font-size:13px; color:rgba(255,255,255,0.25); padding:8px 0;">no events today — enjoy your day</div>';
+      return;
+    }
+    const events = d.events.split(', ');
+    el.innerHTML = events.map(e => {
+      const parts = e.split(' — ');
+      const time = parts[0] || '';
+      const title = parts[1] || e;
+      return `<div style="display:flex; align-items:center; gap:12px; padding:8px 0; border-bottom:0.5px solid rgba(255,255,255,0.06);">
+        <div style="font-size:11px; color:#7c6fff; min-width:60px;">${time}</div>
+        <div style="font-size:13px; color:rgba(255,255,255,0.8);">${title}</div>
+      </div>`;
+    }).join('');
+  } catch(e) {
+    document.getElementById('calendarEvents').innerHTML = '<div style="font-size:13px; color:rgba(255,255,255,0.25);">calendar unavailable</div>';
+  }
+}
+
+async function addCalendarEvent() {
+  const titleEl = document.getElementById('eventTitle');
+  const timeEl = document.getElementById('eventTime');
+  const title = titleEl.value.trim();
+  const time = timeEl.value.trim() || '10:00';
+  if (!title) return;
+  await fetch(SERVER + '/auth/simulate', { method: 'POST' });
+  const n = new Date();
+  const today = n.getFullYear() + '-' + String(n.getMonth()+1).padStart(2,'0') + '-' + String(n.getDate()).padStart(2,'0');
+  try {
+    const r = await fetch(SERVER + '/calendar/add', {
+      method: 'POST',
+      headers: {'Content-Type': 'application/json'},
+      body: JSON.stringify({ title, date: today, time })
+    });
+    const d = await r.json();
+    if (d.success) {
+      titleEl.value = '';
+      timeEl.value = '';
+      titleEl.placeholder = 'added! ✓';
+      setTimeout(() => titleEl.placeholder = 'add event...', 2000);
+      loadCalendar();
+    } else {
+      titleEl.placeholder = 'failed — try again';
+      setTimeout(() => titleEl.placeholder = 'add event...', 2000);
+    }
+  } catch(e) {
+    titleEl.placeholder = 'server offline';
+    setTimeout(() => titleEl.placeholder = 'add event...', 2000);
+  }
+}
+
+async function sendMsg() {
+  const inp = document.getElementById('chatIn');
+  const msg = inp.value.trim();
+  if (!msg) return;
+  inp.value = '';
+  const msgs = document.getElementById('chatMsgs');
+  msgs.innerHTML += '<div class="msg msg-user">' + msg + '</div>';
+  msgs.scrollTop = msgs.scrollHeight;
+  document.getElementById('typingIndicator').innerHTML = '<div class="typing">aevi is thinking...</div>';
+  try {
+    const r = await fetch(SERVER + '/assistant-query', {
+      method: 'POST',
+      headers: {'Content-Type': 'application/json'},
+      body: JSON.stringify({ query: msg })
+    });
+    const d = await r.json();
+    document.getElementById('typingIndicator').innerHTML = '';
+    msgs.innerHTML += '<div class="msg msg-aevi">' + d.reply + '</div>';
+  } catch(e) {
+    document.getElementById('typingIndicator').innerHTML = '';
+    msgs.innerHTML += '<div class="msg msg-aevi">server offline — run python3 server.py first</div>';
+  }
+  msgs.scrollTop = msgs.scrollHeight;
+}
+
+async function init() {
+  await fetch(SERVER + '/auth/simulate', { method: 'POST' });
+  updateAuthUI(true);
+  checkServer();
+  loadHomeStatus();
+  loadWeather();
+  loadCalendar();
+  loadSpotify();
+}
+
+init();
+setInterval(loadCalendar, 30000);
+setInterval(checkServer, 10000);
+setInterval(loadHomeStatus, 5000);
+setInterval(loadSpotify, 5000);
+setInterval(loadWeather, 300000);
+</script>
+</body>
+</html>
