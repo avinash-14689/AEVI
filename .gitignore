@@ -11,3 +11,4 @@ __pycache__
 token.json
 credentials.json
 .spotify_cache
+.spotify_cache
