@@ -75,7 +75,7 @@ def is_authenticated():
 
 def get_weather(city="Ernakulam"):
     import requests
-    api_key = "faff532c421a22c25fdeca5b2a84ac09"
+    api_key = os.environ.get("OPENWEATHER_API_KEY")
     url = f"http://api.openweathermap.org/data/2.5/weather?q={city}&appid={api_key}&units=metric"
     try:
         response = requests.get(url)
