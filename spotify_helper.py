@@ -1,3 +1,7 @@
+import os
+from dotenv import load_dotenv
+load_dotenv()
+
 import spotipy
 from spotipy.oauth2 import SpotifyOAuth
 import os
@@ -7,6 +11,7 @@ BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 SPOTIPY_CLIENT_ID = os.environ.get("SPOTIFY_CLIENT_ID")
 SPOTIPY_CLIENT_SECRET = os.environ.get("SPOTIFY_CLIENT_SECRET")
 SPOTIPY_REDIRECT_URI = os.environ.get("SPOTIFY_REDIRECT_URI", "http://127.0.0.1:5001/spotify/callback")
+
 
 SCOPE = "user-read-playback-state user-modify-playback-state user-read-currently-playing"
 
